@@ -1,0 +1,12 @@
+# Ruflo 项目级 init 产物（由 install-ruflo-sessionstart.sh 的 SessionStart hook 自动生成）
+.claude-flow/
+.ruflo-init.lock.d/
+.ruflo-init.log
+.claude/
+.mcp.json
+.swarm/
+CLAUDE.md
+
+# 本地文档（含本机标识/内部项目细节），暂不入库；脱敏后另行决定是否发布
+orca-automation-fresh-session.md
+darksward-project-management-playbook-*.md
