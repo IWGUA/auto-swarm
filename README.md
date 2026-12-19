@@ -140,7 +140,7 @@ bash install-ruflo-sessionstart.sh
 | SessionStart 触发 init 后失败 / 看起来锁住了 | 先看 `.ruflo-init.log` 尾部的 `[ruflo-init] rc=...` 行：非 0 即失败原因在此行之前。失败会自动解锁，下次启动会话自动重试（不必手动删锁）；若进程被强杀导致 `.ruflo-init.lock.d/` 残留，下次启动也会按 pid 自动回收 |
 | 根本没触发 init（项目根无日志无产物） | 依次查三件事：①装完是否**重启过会话**（hook 只在会话启动时跑）；②`~/.claude/hooks/check-ruflo.sh` 是不是新版（开头注释写"向上找第一个带项目标志的目录"，是旧版就重跑安装脚本）；③启动目录向上到 `$HOME` 之前有没有项目标志（`.git`/`CLAUDE.md`/`package.json` 等任一），且不是直接在 `$HOME` 里启动。判定只认项目根的 `.claude-flow/config.yaml`；触发后没生成通常是 init 失败，看上行日志 |
 | 以为装了插件却打不开 `/ruflo` 控制台 | 本仓库是 npm + MCP 路线，未走 marketplace；按"验证教程"行为验证为准 |
-| Stop hook 报 `[AutoMemory] @claude-flow/memory not resolvable` | init 生成的 AutoMemory hook 在项目里解析不到 `@claude-flow/memory`（该包只存在于全局 ruflo 的 `node_modules` 内）；新版 hook 会在会话启动时自动把内置包路径写进项目 `.claude-flow/memory-package.json`（sidecar，仅一个 `distPath` 字段）自愈。手动修复：同理手写该 sidecar 指向全局 ruflo 的 `node_modules/@claude-flow/memory/dist/index.js`，或在项目里 `npm i -D @claude-flow/memory`（Bun 项目用 `bun add -d`）。注意实测当前版本 `ruflo doctor --fix` **不会**生成这个 sidecar、其检查项也不覆盖此事，不要只跑它就以为修好了 |
+| Stop hook 报 `[AutoMemory] @claude-flow/memory not resolvable` | init 生成的 AutoMemory hook 在项目里解析不到 `@claude-flow/memory`（该包只存在于全局 ruflo 的 `node_modules` 内）；新版 hook 会在会话启动时自动把内置包路径写进项目 `.claude-flow/memory-package.json`（sidecar，仅一个 `distPath` 字段）自愈（PATH 里找不到 `ruflo` 时按 mise/nvm 全局安装位置兜底查找内置包）。手动修复：同理手写该 sidecar 指向全局 ruflo 的 `node_modules/@claude-flow/memory/dist/index.js`，或在项目里 `npm i -D @claude-flow/memory`（Bun 项目用 `bun add -d`）。注意实测当前版本 `ruflo doctor --fix` **不会**生成这个 sidecar、其检查项也不覆盖此事，不要只跑它就以为修好了 |
 
 ## 安全与注意事项
 

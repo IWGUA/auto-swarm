@@ -23,11 +23,19 @@ cd "$ROOT" || exit 0
 # sidecar 种子：项目缺 .claude-flow/memory-package.json 时，若全局 ruflo 内置了
 # @claude-flow/memory，就把它的 dist 路径写成 sidecar。否则 init 生成的
 # AutoMemory Stop hook 在项目里解析不到该包会失败（实测 doctor --fix 不生成此文件）
-if [ -d "./.claude-flow" ] && [ ! -f "./.claude-flow/memory-package.json" ] && command -v ruflo >/dev/null 2>&1; then
-  RUFLO_BIN=$(readlink -f "$(command -v ruflo)" 2>/dev/null || command -v ruflo)
-  RF=$(dirname "$(dirname "$RUFLO_BIN")")
-  DIST="$RF/node_modules/@claude-flow/memory/dist/index.js"
-  if [ -f "$DIST" ]; then printf '{"distPath":"%s"}\n' "$DIST" > ./.claude-flow/memory-package.json; fi
+if [ -d "./.claude-flow" ] && [ ! -f "./.claude-flow/memory-package.json" ]; then
+  DIST=""
+  if command -v ruflo >/dev/null 2>&1; then
+    RUFLO_BIN=$(readlink -f "$(command -v ruflo)" 2>/dev/null || command -v ruflo)
+    RF=$(dirname "$(dirname "$RUFLO_BIN")")
+    [ -f "$RF/node_modules/@claude-flow/memory/dist/index.js" ] && DIST="$RF/node_modules/@claude-flow/memory/dist/index.js"
+  fi
+  if [ -z "$DIST" ]; then
+    for c in "$HOME"/.local/share/mise/installs/node/*/lib/node_modules/ruflo/node_modules/@claude-flow/memory/dist/index.js "$HOME"/.config/nvm/versions/node/*/lib/node_modules/ruflo/node_modules/@claude-flow/memory/dist/index.js; do
+      [ -f "$c" ] && { DIST="$c"; break; }
+    done
+  fi
+  if [ -n "$DIST" ]; then printf '{"distPath":"%s"}\n' "$DIST" > ./.claude-flow/memory-package.json; fi
 fi
 
 [ -f "./.claude-flow/config.yaml" ] && exit 0
