@@ -17,7 +17,7 @@ cat <<'JSON'
 {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"【自动并行】本任务默认人海战术：先拆解，能拆成2个以上独立部分的全部并行派子代理（同一条消息内发出全部Agent调用；长协作可用Claude Code内置teammate/Agent Team分工配合，子代理模型 __SUBAGENT_MODEL__），lead只做拆解、派活、汇总审查，不串行干批量活。审查多角度并行，调研多来源并行，第一批结果派第二批交叉核对，关键结论记入项目记忆或结论文件以便后续复用。改代码子代理开worktree隔离。仅严格依赖链、单文件小改、提交重启允许串行。"}}
 JSON
 HOOK
-sed -i "s/__SUBAGENT_MODEL__/$SUBAGENT_MODEL/g" ~/.claude/hooks/auto-swarm.sh
+SUBAGENT_MODEL="$SUBAGENT_MODEL" python3 -c 'import os; p=os.path.expanduser("~/.claude/hooks/auto-swarm.sh"); s=open(p).read().replace("__SUBAGENT_MODEL__", os.environ["SUBAGENT_MODEL"]); open(p,"w").write(s)'
 chmod +x ~/.claude/hooks/auto-swarm.sh
 
 SUBAGENT_MODEL="$SUBAGENT_MODEL" python3 - <<'PY'

@@ -132,7 +132,7 @@ bash install-ruflo-sessionstart.sh
 | `settings.json` 报错 / JSON 解析崩溃 | 安装脚本对已有非法 JSON 会直接崩溃且可能已写入前半段改动；用第 0 步的 `.bak` 恢复后修好 JSON 再重跑 |
 | 重复运行后 hook 变多 / 或不变 | 安装脚本有去重（序列化的 hooks 里含目标命令路径就不追加），正常重跑不会重复注册；发现重复时按卸载步骤手动去重 |
 | 任务没有被并行派出子代理 | 先确认装完已**重启会话**（hook 只在新会话生效），再按"验证教程"查 hook 注册与 env 4 键齐全；Teammate 需 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`（脚本默认开启） |
-| 子代理模型没用上我传的模型 | 模型含 `/`、`&` 等字符会被 sed 替换破坏；只用 `haiku`/`sonnet`/`opus` 等纯模型名；env 优先级：参数 > 环境变量 > 默认 |
+| 子代理模型没用上我传的模型 | 完整模型 ID（含 `/`、`[`、`&` 等字符）可直接传参（占位符替换改用 python 字面替换，不再经 sed）；仍不对时看生成 hook 里括号内的模型名与 `settings.json` 的 `CLAUDE_CODE_SUBAGENT_MODEL` 是否一致；env 优先级：参数 > 环境变量 > 默认 `sonnet` |
 | SessionStart 触发 init 后失败 / 看起来锁住了 | 先看 `.ruflo-init.log` 尾部的 `[ruflo-init] rc=...` 行：非 0 即失败原因在此行之前。失败会自动解锁，下次启动会话自动重试（不必手动删锁）；若进程被强杀导致 `.ruflo-init.lock.d/` 残留，下次启动也会按 pid 自动回收 |
 | 根本没触发 init（项目根无日志无产物） | 依次查三件事：①装完是否**重启过会话**（hook 只在会话启动时跑）；②`~/.claude/hooks/check-ruflo.sh` 是不是新版（开头注释写"向上找第一个带项目标志的目录"，是旧版就重跑安装脚本）；③启动目录向上到 `$HOME` 之前有没有项目标志（`.git`/`CLAUDE.md`/`package.json` 等任一），且不是直接在 `$HOME` 里启动。判定只认项目根的 `.claude-flow/config.yaml`；触发后没生成通常是 init 失败，看上行日志 |
 | 找不到 Ruflo 控制台 / MCP 条目 | 正常：主脚本已改纯原生路线，不再安装任何插件或 MCP；项目级 Ruflo 只由 SessionStart 脚本在未 init 的项目后台 init，完成后重启会话加载 |
